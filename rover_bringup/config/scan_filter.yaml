@@ -1,0 +1,9 @@
+scan_filter:
+  ros__parameters:
+    # Beams that hit the rover's own frame, in degrees: [start1, end1, start2, end2, ...].
+    # The simulated LiDAR sits above everything, so nothing is masked here.
+    # On the real rover, add the angles of the mast or camera mount, e.g.
+    # angle_masks_deg: [160.0, -160.0]
+    range_min: 0.12
+    range_max: 8.0
+    median_window: 3

@@ -1,0 +1,11 @@
+# colcon
+build/
+install/
+log/
+
+# downloaded model weights (see scripts/download_yolov5n.sh)
+models/
+
+__pycache__/
+*.pyc
+.pytest_cache/

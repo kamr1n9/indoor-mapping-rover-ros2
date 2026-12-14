@@ -1,0 +1,57 @@
+// Node graph of the simulation run, simplified from the live ROS graph
+// (ros2 node info during navigation.launch.py + detector.launch.py):
+// /clock, /tf_static, lifecycle bonds and Nav2's internal topics are left out.
+// Render: dot -Tsvg docs/node_graph.dot -o docs/node_graph.svg
+digraph rover {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.18, ranksep=0.35, bgcolor="white", pad=0.2, newrank=true];
+  node  [fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=9, fontcolor="#777777", color="#6b6b6b", arrowsize=0.6, penwidth=1.1];
+
+  // ROS 2 nodes from other packages
+  node [shape=ellipse, style=filled, fillcolor="#f1f1f1", color="#9a9a9a", fontcolor="#222222"];
+  bridge [label="ros_gz_bridge\n(Gazebo; on the robot:\nLiDAR, camera, motor drivers)"];
+  rsp    [label="robot_state_publisher"];
+  slam   [label="slam_toolbox\n(mapping stage)"];
+  mapsrv [label="map_server\n(navigation stage)"];
+  nav2   [shape=box, style="rounded,filled", label="Nav2\namcl · planner · MPPI controller (omni)\nvelocity_smoother · collision_monitor"];
+
+  // The four nodes in this repository
+  node [shape=ellipse, style="filled,bold", fillcolor="#e3ecff", color="#2f5bd3", fontcolor="#0d2a7a"];
+  mecanum [label="mecanum_drive"];
+  filter  [label="scan_filter"];
+  mission [label="mission_runner"];
+  yolo    [label="yolo_detector"];
+
+  // Topics and the action
+  node [shape=box, style="rounded", color="#b5b5b5", fontcolor="#333333", fontsize=10];
+  t_scan   [label="/scan"];
+  t_scanf  [label="/scan_filtered"];
+  t_js     [label="/joint_states"];
+  t_wheel  [label="/wheel/{fl,fr,rl,rr}/cmd_vel"];
+  t_odom   [label="/odom\nTF odom→base_link"];
+  t_cmd    [label="/cmd_vel"];
+  t_img    [label="/camera/image_raw"];
+  t_det    [label="/detections\n/detections/image"];
+  t_status [label="/mission/status"];
+  t_map    [label="/map"];
+  t_nav    [label="navigate_to_pose\n(action)", style="rounded,dashed"];
+
+  bridge -> t_scan -> filter -> t_scanf;
+  t_scanf -> slam;
+  t_scanf -> nav2;
+  slam -> t_map;
+  mapsrv -> t_map -> nav2;
+
+  bridge -> t_js -> mecanum;
+  t_js -> rsp;
+  mecanum -> t_odom -> nav2;
+  mecanum -> t_wheel;
+  t_wheel -> bridge;
+  nav2 -> t_cmd -> mecanum;
+
+  mission -> t_nav -> nav2;
+  mission -> t_status;
+
+  bridge -> t_img -> yolo -> t_det;
+}

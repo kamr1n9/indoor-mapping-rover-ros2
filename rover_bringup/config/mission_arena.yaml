@@ -1,0 +1,21 @@
+# Waypoints in the map frame of maps/arena.yaml.
+# SLAM started the map at the rover's start pose: x points along its initial
+# heading (towards the far wall), y to its left. The box sits around (1.5, -0.7).
+frame_id: map
+waypoints:
+  - name: far_corner
+    x: 2.4
+    y: -0.3
+    yaw_deg: 0
+  - name: behind_the_box
+    x: 2.1
+    y: -0.75
+    yaw_deg: -90
+  - name: right_side
+    x: 0.4
+    y: -1.4
+    yaw_deg: 180
+  - name: back_to_start
+    x: 0.0
+    y: 0.0
+    yaw_deg: 0

@@ -1,0 +1,34 @@
+# Single source of truth for the rover geometry.
+# Used by the URDF (TF tree), the Gazebo model and the mecanum_drive node.
+# Generic small mecanum rover; measure the real robot and update these values.
+# Frames: base_link sits at wheel-axle height in the middle of the chassis.
+
+chassis:
+  length: 0.22     # m
+  width: 0.14
+  height: 0.05
+  z: 0.01          # centre height above base_link
+  mass: 1.2        # kg
+
+wheel:
+  radius: 0.04
+  width: 0.035
+  mass: 0.08
+  half_wheelbase: 0.08   # lx, base_link -> front/rear axle
+  half_track: 0.095      # ly, base_link -> left/right wheel centre
+
+lidar:
+  x: 0.0
+  z: 0.10
+  range_min: 0.12
+  range_max: 8.0
+  samples: 360
+  rate: 10.0
+
+camera:
+  x: 0.10
+  z: 0.06
+  hfov: 1.2        # rad
+  width: 640
+  height: 480
+  rate: 10.0
